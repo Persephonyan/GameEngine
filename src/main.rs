@@ -50,6 +50,8 @@ async fn main(){
             }
         }        
 
+        objects.retain(|obj| !obj.touched);
+
         for obj in &objects {
             obj.render();
         }   

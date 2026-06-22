@@ -133,7 +133,7 @@ impl GameObject{
                     self.y -= overlap_y / 2.0;
                     object.y += overlap_y / 2.0;
                 }
-                
+
                 self.vx = -self.vx;
                 self.vy = -self.vy;
                 object.vx = -object.vx;
