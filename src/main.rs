@@ -8,8 +8,9 @@ async fn main(){
 
     let mut rng = ::rand::rng();
     let mut objects = Vec::new();
-    let player = GameObject::new(100.0, 100.0, 50.0, 50.0, 1.0, 1.0);
-    let enemy1 = GameObject::new(rng.random_range(0.0..screen_width()),rng.random_range(0.0..screen_height()), 50.0, 50.0, 1.0, 1.0);
+    let player = GameObject::new(100.0, 100.0, 50.0, 50.0, 0.0, 0.0, true);
+    let enemy1 = GameObject::new(rng.random_range(0.0..screen_width()),rng.random_range(0.0..screen_height()), 50.0, 50.0, rng.random_range(80.0..100.0), 
+    rng.random_range(80.0..100.0), false);
     objects.push(player);
     objects.push(enemy1);
 

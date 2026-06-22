@@ -9,17 +9,43 @@ pub struct GameObject {
 
     pub vx: f32,
     pub vy: f32,
+
+    pub player: bool,
 }
 
 impl GameObject{
-    pub fn new(x: f32, y: f32, width: f32, height: f32, vx: f32, vy: f32) -> GameObject {
-        GameObject {x, y, width, height, vx, vy}
+    pub fn new(x: f32, y: f32, width: f32, height: f32, vx: f32, vy: f32, player: bool, ) -> GameObject {
+        
+        GameObject {x, y, width, height, vx, vy, player}
     }
 
     pub fn update(&mut self, dt: f32) {
-        const FRICTION: f32 = 0.8;
         self.x += self.vx * dt;
         self.y += self.vy * dt;
+        if !self.player {
+            if self.x + self.width > screen_width(){
+                self.x = screen_width() - self.width;
+                self.vx = -self.vx;
+            }
+
+            if self.x < 0.0{
+                self.x = 0.0;
+                self.vx = -self.vx;
+            }
+
+            if self.y + self.height > screen_height(){
+                self.y = screen_height() - self.height;
+                self.vy = -self.vy;
+            }
+
+            if self.y < 0.0{
+                self.y = 0.0;
+                self.vy = -self.vy;
+            }
+        }
+        else{
+        const FRICTION: f32 = 0.8;
+
 
         if self.vx.abs() < 5.0{
             self.vx = 0.0;
@@ -67,15 +93,23 @@ impl GameObject{
 
         self.vx -= self.vx * FRICTION * dt;
         self.vy -= self.vy * FRICTION * dt;
-    }
+    }}
 
     pub fn render(&self) {
+
+        let color = if self.player {
+            BLUE
+        }
+        else {
+            RED
+        };
+
         draw_rectangle(
             self.x,
             self.y,
             self.width,
             self.height,
-            BLUE,
+            color,
         );
     }
 }
