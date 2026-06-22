@@ -21,6 +21,14 @@ impl GameObject{
         self.x += self.vx * dt;
         self.y += self.vy * dt;
 
+        if self.vx.abs() < 5.0{
+            self.vx = 0.0;
+        }
+
+        if self.vy.abs() < 5.0{
+            self.vy = 0.0;
+        }
+
         if is_key_down(KeyCode::W) {
            self.vy -= 500.0 * dt;
         }
@@ -35,6 +43,26 @@ impl GameObject{
 
         if is_key_down(KeyCode::D) {
            self.vx += 500.0 * dt;
+        }
+
+        if self.x + self.width > screen_width(){
+            self.x = screen_width() - self.width;
+            self.vx = 0.0;
+        }
+
+        if self.x < 0.0{
+            self.x = 0.0;
+            self.vx = 0.0;
+        }
+
+        if self.y + self.height > screen_height(){
+            self.y = screen_height() - self.height;
+            self.vy = 0.0;
+        }
+
+        if self.y < 0.0{
+            self.y = 0.0;
+            self.vy = 0.0;
         }
 
         self.vx -= self.vx * FRICTION * dt;
