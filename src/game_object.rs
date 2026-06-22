@@ -1,0 +1,166 @@
+use macroquad::prelude::*;
+
+pub struct GameObject {
+    pub x: f32,
+    pub y: f32,
+
+    pub width: f32,
+    pub height: f32,
+
+    pub vx: f32,
+    pub vy: f32,
+
+    pub player: bool,
+    pub touched: bool,
+}
+
+impl GameObject{
+    pub fn new(x: f32, y: f32, width: f32, height: f32, vx: f32, vy: f32, player: bool, ) -> GameObject {
+        
+        GameObject {x, y, width, height, vx, vy, player, touched: false,}
+    }
+
+    pub fn update(&mut self, dt: f32) {
+        self.x += self.vx * dt;
+        self.y += self.vy * dt;
+        if self.player {
+        const FRICTION: f32 = 0.8;
+
+
+        if self.vx.abs() < 5.0{
+            self.vx = 0.0;
+        }
+
+        if self.vy.abs() < 5.0{
+            self.vy = 0.0;
+        }
+
+        if is_key_down(KeyCode::W) {
+           self.vy -= 500.0 * dt;
+        }
+
+        if is_key_down(KeyCode::S) {
+           self.vy += 500.0 * dt;
+        }
+
+        if is_key_down(KeyCode::A) {
+           self.vx -= 500.0 * dt;
+        }
+
+        if is_key_down(KeyCode::D) {
+           self.vx += 500.0 * dt;
+        }
+
+        self.vx -= self.vx * FRICTION * dt;
+        self.vy -= self.vy * FRICTION * dt;
+    }}
+
+    pub fn collision_check_screen_bounds(&mut self) {
+        if self.player {
+            if self.x + self.width > screen_width(){
+                self.x = screen_width() - self.width;
+                self.vx = 0.0;
+            }
+
+            if self.x < 0.0{
+                self.x = 0.0;
+                self.vx = 0.0;
+            }
+
+            if self.y + self.height > screen_height(){
+                self.y = screen_height() - self.height;
+                self.vy = 0.0;
+            }
+
+            if self.y < 0.0{
+                self.y = 0.0;
+                self.vy = 0.0;
+            }
+        } 
+        else {
+            if self.x + self.width > screen_width(){
+                self.x = screen_width() - self.width;
+                self.vx = -self.vx;
+            }
+
+            if self.x < 0.0{
+                self.x = 0.0;
+                self.vx = -self.vx;
+            }
+
+            if self.y + self.height > screen_height(){
+                self.y = screen_height() - self.height;
+                self.vy = -self.vy;
+            }
+
+            if self.y < 0.0{
+                self.y = 0.0;
+                self.vy = -self.vy;
+            }
+
+        }
+    }
+
+    pub fn collision_check(&mut self, object: &mut GameObject) {
+        
+        if self.x < object.x + object.width
+        && self.x + self.width > object.x
+        && self.y < object.y + object.height
+        && self.y + self.height > object.y {
+            if self.player && !object.player {
+                object.touched = true;
+            }
+
+            if !self.player && object.player {
+                self.touched = true;
+            }
+
+            if !self.player && !object.player{
+                let overlap_x = f32::min(
+                    self.x + self.width,
+                    object.x + object.width,
+                ) - f32::max(self.x, object.x);
+
+                let overlap_y = f32::min(
+                    self.y + self.height,
+                    object.y + object.height,
+                ) - f32::max(self.y, object.y);
+
+                if overlap_x < overlap_y {
+                    self.x -= overlap_x / 2.0;
+                    object.x += overlap_x / 2.0;
+                } else {
+                    self.y -= overlap_y / 2.0;
+                    object.y += overlap_y / 2.0;
+                }
+                
+                self.vx = -self.vx;
+                self.vy = -self.vy;
+                object.vx = -object.vx;
+                object.vy = -object.vy;
+
+            }
+        }
+    }
+
+    pub fn render(&self) {
+
+        let color = if self.player {
+            BLUE
+        }
+        else if self.touched {
+            GREEN
+        }
+        else {
+            RED
+        };
+
+        draw_rectangle(
+            self.x,
+            self.y,
+            self.width,
+            self.height,
+            color,
+        );
+    }
+}
