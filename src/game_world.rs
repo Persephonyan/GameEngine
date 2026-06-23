@@ -1,4 +1,4 @@
-use crate::{camera::GameCamera, game_object::*};
+use crate::{camera::GameCamera, game_object::*, renderer::{self, Renderer}};
 use macroquad::prelude::*;
 use ::rand::Rng;
 
@@ -99,9 +99,9 @@ impl GameWorld {
         }
     }
        
-    pub fn render(&mut self, camera: &mut GameCamera){
+    pub fn render(&mut self, renderer: &mut Renderer){
         for obj in &mut self.objects{
-            camera.render_from_camera(obj)
+            renderer.render(obj);
         }
     }
 
