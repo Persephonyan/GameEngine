@@ -1,14 +1,16 @@
 mod game_world;
 mod game_object;
-mod game_Object;
+mod camera;
 use macroquad::prelude::*;
 use crate::game_object::*;
 use crate::game_world::*;
+use crate::camera::*;
 
 #[macroquad::main("gameEngine")]
 async fn main(){
     let mut world = GameWorld::new();
-    let player = GameObject::new(100.0, 100.0, 50.0, 50.0, 0.0, 0.0, ObjectType::Player);
+    let player = GameObject::new(300.0, 300.0, 50.0, 50.0, 0.0, 0.0, ObjectType::Player);
+    let mut camera = GameCamera::new(200.0, 0.0);
     world.add_object(player);
     world.add_obstacles();
 
@@ -17,8 +19,8 @@ async fn main(){
         let dt = get_frame_time();
         clear_background(BLACK);
 
-        world.update(dt);
-        world.render();
+        world.update(dt, &mut camera);
+        world.render(&mut camera);
 
         next_frame().await;
     }

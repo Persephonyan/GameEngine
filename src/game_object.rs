@@ -1,5 +1,3 @@
-use std::ops::ControlFlow::Break;
-
 use macroquad::prelude::*;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -69,10 +67,10 @@ impl GameObject{
         }
     }
 
-    pub fn collision_check_screen_bounds(&mut self) {
+    pub fn collision_check_screen_bounds(&mut self, game_width: f32, game_height: f32) {
         if ObjectType::Player == self.object_type  {
-            if self.x + self.width > screen_width(){
-                self.x = screen_width() - self.width;
+            if self.x + self.width > game_width{
+                self.x = game_width - self.width;
                 self.vx = 0.0;
             }
 
@@ -81,8 +79,8 @@ impl GameObject{
                 self.vx = 0.0;
             }
 
-            if self.y + self.height > screen_height(){
-                self.y = screen_height() - self.height;
+            if self.y + self.height > game_height{
+                self.y = game_height - self.height;
                 self.vy = 0.0;
             }
 
@@ -92,8 +90,8 @@ impl GameObject{
             }
         } 
         else {
-            if self.x + self.width > screen_width(){
-                self.x = screen_width() - self.width;
+            if self.x + self.width > game_width{
+                self.x = game_width - self.width;
                 self.vx = -self.vx;
             }
 
@@ -102,8 +100,8 @@ impl GameObject{
                 self.vx = -self.vx;
             }
 
-            if self.y + self.height > screen_height(){
-                self.y = screen_height() - self.height;
+            if self.y + self.height > game_height{
+                self.y = game_height - self.height;
                 self.vy = -self.vy;
             }
 
@@ -113,29 +111,6 @@ impl GameObject{
             }
 
         }
-    }
-
-    pub fn render(&self) {
-        let color = if ObjectType::Player == self.object_type {
-            BLUE
-        }
-        else if ObjectType::Wall == self.object_type {
-            BROWN
-        }
-        else if ObjectType::Enemy == self.object_type && self.touched {
-            GREEN
-        }
-        else {
-            RED
-        };
-
-        draw_rectangle(
-            self.x,
-            self.y,
-            self.width,
-            self.height,
-            color,
-        );
     }
 }
 

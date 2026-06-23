@@ -1,4 +1,4 @@
-use crate::game_object::*;
+use crate::{camera::GameCamera, game_object::*};
 use macroquad::prelude::*;
 use ::rand::Rng;
 
@@ -6,24 +6,36 @@ pub struct GameWorld {
     pub spawn_timer: f32,
     pub enemy_total: i32,
     pub objects: Vec<GameObject>,
+    pub world_width: f32,
+    pub world_height: f32,
 }
 
 impl GameWorld {
     pub fn new() -> GameWorld {
-        GameWorld { objects: Vec::new(), spawn_timer: 0.0, enemy_total: 0 }
+        GameWorld { objects: Vec::new(), spawn_timer: 0.0, enemy_total: 0, world_width: 3000.0, world_height: 3000.0 }
     }
 
     pub fn add_object(&mut self, object: GameObject) {
         self.objects.push(object);
     }
 
-    pub fn remove_object(&mut self, index: usize) {
+    pub fn _remove_object(&mut self, index: usize) {
         self.objects.remove(index);
     }
 
     pub fn add_obstacles(&mut self) {
-        let wall = GameObject::new(300.0, 300.0, 50.0, 200.0, 0.0, 0.0, ObjectType::Wall);
-        self.add_object(wall);
+        let wall_border_bottom = GameObject::new(0.0, self.world_height, self.world_width, 100.0, 
+            0.0, 0.0, ObjectType::Wall);
+        let wall_border_top = GameObject::new(0.0, 0.0, self.world_width, 100.0, 
+            0.0, 0.0, ObjectType::Wall);
+        let wall_border_left = GameObject::new(0.0, 0.0, 100.0, self.world_height, 
+            0.0, 0.0, ObjectType::Wall);
+        let wall_border_right = GameObject::new(self.world_width, 0.0, 100.0, self.world_height, 
+            0.0, 0.0, ObjectType::Wall);
+        self.add_object(wall_border_bottom);
+        self.add_object(wall_border_top);
+        self.add_object(wall_border_left);
+        self.add_object(wall_border_right);
     }
 
     pub fn spawn_enemy(&mut self) {
@@ -36,8 +48,10 @@ impl GameWorld {
         }
 
 
-    pub fn update(&mut self, dt: f32) {
+    pub fn update(&mut self, dt: f32, game_camera: &mut GameCamera) {
         self.spawn_timer += dt;
+        let mut world_end_x = false;
+        let mut world_end_y = false;
 
         if self.spawn_timer >= 1.0 && self.enemy_total < 10 {
             self.spawn_timer = 0.0;
@@ -46,7 +60,31 @@ impl GameWorld {
         }
         for obj in &mut self.objects{
             obj.update(dt);
-            obj.collision_check_screen_bounds();
+            if obj.object_type == ObjectType::Player{
+                if (obj.x + obj.width) >= (self.world_width - (screen_width()/2.0))
+                {
+                    game_camera.x = self.world_width - (screen_width());
+                    world_end_x = true
+                } else if (obj.x) <= (screen_width()/2.0) {
+                    game_camera.x = 0.0;
+                    world_end_x = true;
+                }
+                if (obj.y + obj.height) >= (self.world_height - (screen_height()/2.0)){
+                    game_camera.y = self.world_height - (screen_height());
+                    world_end_y = true
+                } else if (obj.y) <= (screen_height()/2.0) {
+                    game_camera.y = 0.0;
+                    world_end_y = true;
+                }
+                if !world_end_x{
+                game_camera.x = obj.x - (screen_width()/2.0) + (obj.width/2.0);
+                }
+                if !world_end_y {
+                    game_camera.y = obj.y - (screen_height()/2.0) + (obj.height/2.0);
+
+                }
+            }
+            obj.collision_check_screen_bounds(self.world_width, self.world_height);
         }
         for i in 0..self.objects.len(){
             for j in (i+1)..self.objects.len(){
@@ -60,10 +98,11 @@ impl GameWorld {
             }
         }
     }
-
-    pub fn render(&mut self) {
+       
+    pub fn render(&mut self, camera: &mut GameCamera){
         for obj in &mut self.objects{
-            obj.render();
+            camera.render_from_camera(obj)
         }
     }
+
 }
