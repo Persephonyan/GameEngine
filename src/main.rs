@@ -2,6 +2,8 @@ mod game_world;
 mod game_object;
 mod camera;
 mod renderer;
+mod input;
+mod game_Object;
 use macroquad::prelude::*;
 use crate::game_object::*;
 use crate::game_world::*;

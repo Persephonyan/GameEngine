@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::input::Input;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum ObjectType{
@@ -46,20 +47,8 @@ impl GameObject{
                 self.vy = 0.0;
             }
 
-            if is_key_down(KeyCode::W) {
-            self.vy -= 500.0 * dt;
-            }
-
-            if is_key_down(KeyCode::S) {
-            self.vy += 500.0 * dt;
-            }
-
-            if is_key_down(KeyCode::A) {
-            self.vx -= 500.0 * dt;
-            }
-
-            if is_key_down(KeyCode::D) {
-            self.vx += 500.0 * dt;
+            if let Some(key) = get_last_key_pressed() {
+                let input = Input::new(key);
             }
 
             self.vx -= self.vx * FRICTION * dt;
