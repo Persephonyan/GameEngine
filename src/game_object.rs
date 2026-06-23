@@ -1,8 +1,10 @@
 use macroquad::prelude::*;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum ObjectType{
     Player,
-    Enemy
+    Enemy,
+    Wall,
 }
 
 pub struct GameObject {
@@ -28,40 +30,45 @@ impl GameObject{
     pub fn update(&mut self, dt: f32) {
         self.x += self.vx * dt;
         self.y += self.vy * dt;
-        if let ObjectType::Player = self.object_type {
-        const FRICTION: f32 = 0.8;
+        self.player_movement(dt);
+    }
+
+    pub fn player_movement(&mut self, dt: f32) {
+        if ObjectType::Player == self.object_type {
+            const FRICTION: f32 = 0.8;
 
 
-        if self.vx.abs() < 5.0{
-            self.vx = 0.0;
+            if self.vx.abs() < 5.0{
+                self.vx = 0.0;
+            }
+
+            if self.vy.abs() < 5.0{
+                self.vy = 0.0;
+            }
+
+            if is_key_down(KeyCode::W) {
+            self.vy -= 500.0 * dt;
+            }
+
+            if is_key_down(KeyCode::S) {
+            self.vy += 500.0 * dt;
+            }
+
+            if is_key_down(KeyCode::A) {
+            self.vx -= 500.0 * dt;
+            }
+
+            if is_key_down(KeyCode::D) {
+            self.vx += 500.0 * dt;
+            }
+
+            self.vx -= self.vx * FRICTION * dt;
+            self.vy -= self.vy * FRICTION * dt;
         }
-
-        if self.vy.abs() < 5.0{
-            self.vy = 0.0;
-        }
-
-        if is_key_down(KeyCode::W) {
-           self.vy -= 500.0 * dt;
-        }
-
-        if is_key_down(KeyCode::S) {
-           self.vy += 500.0 * dt;
-        }
-
-        if is_key_down(KeyCode::A) {
-           self.vx -= 500.0 * dt;
-        }
-
-        if is_key_down(KeyCode::D) {
-           self.vx += 500.0 * dt;
-        }
-
-        self.vx -= self.vx * FRICTION * dt;
-        self.vy -= self.vy * FRICTION * dt;
-    }}
+    }
 
     pub fn collision_check_screen_bounds(&mut self) {
-        if let ObjectType::Player = self.object_type  {
+        if ObjectType::Player == self.object_type  {
             if self.x + self.width > screen_width(){
                 self.x = screen_width() - self.width;
                 self.vx = 0.0;
@@ -111,15 +118,11 @@ impl GameObject{
         && self.x + self.width > object.x
         && self.y < object.y + object.height
         && self.y + self.height > object.y {
-            if matches!(self.object_type, ObjectType::Player) && matches!(object.object_type, ObjectType::Enemy) {
+            if ObjectType::Player == self.object_type && ObjectType::Enemy == object.object_type {
                 object.touched = true;
             }
 
-            if matches!(self.object_type, ObjectType::Enemy) && matches!(object.object_type, ObjectType::Player) {
-                self.touched = true;
-            }
-
-            if matches!(self.object_type, ObjectType::Enemy) && matches!(object.object_type, ObjectType::Enemy) {
+            if ObjectType::Enemy == self.object_type && ObjectType::Enemy == object.object_type {
                 let overlap_x = f32::min(
                     self.x + self.width,
                     object.x + object.width,
@@ -131,27 +134,90 @@ impl GameObject{
                 ) - f32::max(self.y, object.y);
 
                 if overlap_x < overlap_y {
-                    self.x -= overlap_x / 2.0;
-                    object.x += overlap_x / 2.0;
+                    if self.x < object.x {
+                        self.x -= overlap_x / 2.0;
+                        object.x += overlap_x / 2.0;
+                    } else {
+                        self.x += overlap_x / 2.0;
+                        object.x -= overlap_x / 2.0;
+                    }
+
+                    self.vx = -self.vx;
+                    object.vx = -object.vx;
                 } else {
-                    self.y -= overlap_y / 2.0;
-                    object.y += overlap_y / 2.0;
+                    if self.y < object.y {
+                        self.y -= overlap_y / 2.0;
+                        object.y += overlap_y / 2.0;
+                    } else {
+                        self.y += overlap_y / 2.0;
+                        object.y -= overlap_y / 2.0;
+                    }
+
+                    self.vy = -self.vy;
+                    object.vy = -object.vy;
                 }
-
-                self.vx = -self.vx;
-                self.vy = -self.vy;
-                object.vx = -object.vx;
-                object.vy = -object.vy;
-
             }
+
+            if ObjectType::Player == self.object_type && ObjectType::Wall == object.object_type{
+                let overlap_x = f32::min(
+                    self.x + self.width,
+                    object.x + object.width) - f32::max(self.x, object.x);
+                let overlap_y = f32::min(
+                    self.y + self.height,
+                    object.y + object.height) - f32::max(self.y, object.y);
+
+                    if overlap_x < overlap_y {
+                        if self.x < object.x {
+                            self.x -= overlap_x
+                        } else {
+                            self.x += overlap_x
+                        }
+                        self.vx = 0.0;
+                    } else {
+                        if self.y < object.y {
+                            self.y -= overlap_y
+                        } else {
+                            self.y += overlap_y
+                        }
+                        self.vy = 0.0;
+                    }
+            }
+
+            if ObjectType::Enemy == self.object_type && ObjectType::Wall == object.object_type{
+                let overlap_x = f32::min(
+                    self.x + self.width,
+                    object.x + object.width) - f32::max(self.x, object.x);
+                let overlap_y = f32::min(
+                    self.y + self.height,
+                    object.y + object.height) - f32::max(self.y, object.y);
+
+                if overlap_x < overlap_y {
+                    if self.x < object.x {
+                        self.x -= overlap_x
+                    } else{
+                        self.x += overlap_x
+                    }
+                    self.vx = -self.vx;
+                    } else {
+                        if self.y < object.y {
+                            self.y -= overlap_y
+                        } else{
+                            self.y += overlap_y
+                        }
+                        self.vy = -self.vy;
+                    }
+                }
         }
     }
 
     pub fn render(&self) {
-        let color = if matches!(self.object_type, ObjectType::Player) {
+        let color = if ObjectType::Player == self.object_type {
             BLUE
         }
-        else if self.touched {
+        else if ObjectType::Wall == self.object_type {
+            BROWN
+        }
+        else if ObjectType::Enemy == self.object_type && self.touched {
             GREEN
         }
         else {
