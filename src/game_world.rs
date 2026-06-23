@@ -52,12 +52,11 @@ impl GameWorld {
             for j in (i+1)..self.objects.len(){
                 let (left, right) = self.objects.split_at_mut(j);
 
-                let obj1 = &mut left[i];
+                let mut obj1 = &mut left[i];
 
-                let obj2 = &mut right[0];
+                let mut obj2 = &mut right[0];
 
-                obj1.collision_check(obj2);
-                obj2.collision_check(obj1);
+                collision_check(&mut obj1, &mut obj2);
             }
         }
     }
