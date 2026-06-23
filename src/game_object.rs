@@ -1,5 +1,10 @@
 use macroquad::prelude::*;
 
+pub enum ObjectType{
+    Player,
+    Enemy
+}
+
 pub struct GameObject {
     pub x: f32,
     pub y: f32,
@@ -10,20 +15,20 @@ pub struct GameObject {
     pub vx: f32,
     pub vy: f32,
 
-    pub player: bool,
+    pub object_type: ObjectType,
     pub touched: bool,
 }
 
 impl GameObject{
-    pub fn new(x: f32, y: f32, width: f32, height: f32, vx: f32, vy: f32, player: bool, ) -> GameObject {
+    pub fn new(x: f32, y: f32, width: f32, height: f32, vx: f32, vy: f32, object_type: ObjectType, ) -> GameObject {
         
-        GameObject {x, y, width, height, vx, vy, player, touched: false,}
+        GameObject {x, y, width, height, vx, vy, object_type, touched: false,}
     }
 
     pub fn update(&mut self, dt: f32) {
         self.x += self.vx * dt;
         self.y += self.vy * dt;
-        if self.player {
+        if let ObjectType::Player = self.object_type {
         const FRICTION: f32 = 0.8;
 
 
@@ -56,7 +61,7 @@ impl GameObject{
     }}
 
     pub fn collision_check_screen_bounds(&mut self) {
-        if self.player {
+        if let ObjectType::Player = self.object_type  {
             if self.x + self.width > screen_width(){
                 self.x = screen_width() - self.width;
                 self.vx = 0.0;
@@ -102,20 +107,19 @@ impl GameObject{
     }
 
     pub fn collision_check(&mut self, object: &mut GameObject) {
-        
         if self.x < object.x + object.width
         && self.x + self.width > object.x
         && self.y < object.y + object.height
         && self.y + self.height > object.y {
-            if self.player && !object.player {
+            if matches!(self.object_type, ObjectType::Player) && matches!(object.object_type, ObjectType::Enemy) {
                 object.touched = true;
             }
 
-            if !self.player && object.player {
+            if matches!(self.object_type, ObjectType::Enemy) && matches!(object.object_type, ObjectType::Player) {
                 self.touched = true;
             }
 
-            if !self.player && !object.player{
+            if matches!(self.object_type, ObjectType::Enemy) && matches!(object.object_type, ObjectType::Enemy) {
                 let overlap_x = f32::min(
                     self.x + self.width,
                     object.x + object.width,
@@ -144,8 +148,7 @@ impl GameObject{
     }
 
     pub fn render(&self) {
-
-        let color = if self.player {
+        let color = if matches!(self.object_type, ObjectType::Player) {
             BLUE
         }
         else if self.touched {
